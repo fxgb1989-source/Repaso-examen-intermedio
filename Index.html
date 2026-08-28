@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repaso Interactivo | Marketing Digital y E-Business</title>
+    <style>
+        :root {
+            --ucacue-red: #d31245; /* Rojo institucional adaptado a pantallas */
+            --ucacue-dark-red: #a80e35;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --bg-body: #f5f7f9;
+            --bg-card: #ffffff;
+            --correct-color: #27ae60;
+            --incorrect-color: #e74c3c;
+            --border-color: #e0e0e0;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--ucacue-red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logos-container img {
+            height: 60px;
+            object-fit: contain;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        main {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HOME SCREEN --- */
+        .card-home {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+
+        .card-home h2 { color: var(--ucacue-red); font-size: 1.8rem; margin-bottom: 15px; }
+        .card-home p { color: var(--text-light); margin-bottom: 30px; font-size: 1.1rem; }
+
+        .btn-mode {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto;
+            padding: 16px 20px;
+            background-color: var(--bg-card);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .btn-mode:hover {
+            border-color: var(--ucacue-red);
+            background-color: #fff9fa;
+            color: var(--ucacue-red);
+            transform: translateY(-2px);
+        }
+
+        .btn-mode::before {
+            content: "🔴";
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+        }
+
+        /* --- QUIZ SCREEN --- */
+        .progress-container {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--ucacue-red);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .stats-row { display: flex; gap: 15px; font-size: 0.9rem; }
+        .stat-correct { color: var(--correct-color); }
+        .stat-incorrect { color: var(--incorrect-color); }
+
+        .question-card {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .question-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: inline-block;
+            background: var(--bg-body);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 15px 20px;
+            background: var(--bg-body);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-family);
+        }
+
+        .option-btn:hover:not(:disabled) { background: #e8ecef; border-color: #d1d8df; }
+        
+        .option-btn.selected-correct { background-color: #e9f7ef; border-color: var(--correct-color); color: #1e8449; font-weight: 600; }
+        .option-btn.selected-incorrect { background-color: #fdedec; border-color: var(--incorrect-color); color: #c0392b; text-decoration: line-through; opacity: 0.7; }
+        .option-btn.show-correct { background-color: #e9f7ef; border-color: var(--correct-color); color: #1e8449; font-weight: 600; }
+        
+        .option-btn:disabled { cursor: default; }
+
+        .letter-label {
+            font-weight: 700;
+            margin-right: 15px;
+            color: var(--ucacue-red);
+            font-size: 1.1rem;
+        }
+
+        .feedback-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.correct { background-color: #e9f7ef; border-left: 5px solid var(--correct-color); }
+        .feedback-box.incorrect { background-color: #fdedec; border-left: 5px solid var(--incorrect-color); }
+
+        .feedback-title { font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .feedback-title.t-correct { color: var(--correct-color); }
+        .feedback-title.t-incorrect { color: var(--incorrect-color); }
+        
+        .feedback-text { font-size: 0.95rem; color: #444; }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--ucacue-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .action-btn:hover { background-color: var(--ucacue-dark-red); }
+        .action-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .btn-secondary { background-color: #555; }
+        .btn-secondary:hover { background-color: #333; }
+
+        /* --- RESULTS SCREEN --- */
+        .results-card { text-align: center; }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: white;
+            border: 8px solid var(--ucacue-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            margin: 0 auto 20px auto;
+        }
+        .score-circle h3 { font-size: 2.5rem; color: var(--text-dark); margin: 0; line-height: 1; }
+        .score-circle p { font-size: 1rem; color: var(--text-light); margin: 0; }
+
+        .interpretation { font-size: 1.2rem; font-weight: 600; margin-bottom: 25px; padding: 15px; border-radius: 8px; background: #f9f9f9; }
+        
+        .results-stats { display: flex; justify-content: space-around; margin-bottom: 30px; background: var(--bg-body); padding: 20px; border-radius: 8px; }
+        .r-stat { text-align: center; }
+        .r-stat span { display: block; font-size: 1.5rem; font-weight: 700; }
+        
+        .btn-group { display: flex; gap: 15px; flex-direction: column; }
+        @media (min-width: 600px) { .btn-group { flex-direction: row; } }
+
+        /* --- REVIEW SCREEN --- */
+        .review-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .review-card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid var(--incorrect-color); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .r-q-text { font-weight: 600; margin-bottom: 15px; font-size: 1.1rem; }
+        .r-answer { margin-bottom: 8px; font-size: 0.95rem; padding: 8px; border-radius: 4px; }
+        .r-selected { background: #fdedec; color: #c0392b; }
+        .r-correct { background: #e9f7ef; color: #1e8449; }
+        .r-explanation { margin-top: 15px; font-size: 0.9rem; color: #555; font-style: italic; border-top: 1px dashed #ccc; padding-top: 10px; }
+
+        .empty-review { text-align: center; padding: 40px; color: var(--text-light); font-size: 1.1rem; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logos-container">
+            <!-- Ensure these images are in the same folder -->
+            <img src="LOGO UCACUE.png" alt="Universidad Católica de Cuenca">
+            <img src="logo_catotec.png" alt="CatoTEC">
+        </div>
+        <h1>MARKETING DIGITAL Y E-BUSINESS</h1>
+        <p>Repaso interactivo | Unidades 1 y 2</p>
+    </header>
+
+    <main>
+        <!-- PANTALLA INICIAL -->
+        <div id="screen-home" class="screen active">
+            <div class="card-home">
+                <h2>¿LISTO PARA PONER A PRUEBA TUS CONOCIMIENTOS?</h2>
+                <p>Selecciona una respuesta. Recibirás retroalimentación inmediata para ayudarte a identificar los conceptos que necesitas reforzar.</p>
+                
+                <button class="btn-mode" onclick="startQuiz('u1')">Repasar Unidad 1 (Fundamentos Estratégicos)</button>
+                <button class="btn-mode" onclick="startQuiz('u2')">Repasar Unidad 2 (Consumidor y Customer Journey)</button>
+                <button class="btn-mode" onclick="startQuiz('all')">Repaso Completo — 50 preguntas</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA CUESTIONARIO -->
+        <div id="screen-quiz" class="screen">
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            
+            <div class="quiz-header">
+                <span id="quiz-title">Unidad 1</span>
+                <span id="question-counter">Pregunta 1 de 25</span>
+            </div>
+            
+            <div class="stats-row" style="margin-bottom: 15px;">
+                <span class="stat-correct">✅ Correctas: <span id="count-correct">0</span></span>
+                <span class="stat-incorrect">❌ Incorrectas: <span id="count-incorrect">0</span></span>
+                <span style="color:var(--text-light)">📊 Aciertos: <span id="count-percentage">0</span>%</span>
+            </div>
+
+            <div class="question-card">
+                <div id="question-meta" class="question-meta">Conceptual</div>
+                <div id="question-text" class="question-text">¿Pregunta?</div>
+                
+                <div id="options-container" class="options-grid">
+                    <!-- Opciones generadas por JS -->
+                </div>
+
+                <div id="feedback-container" class="feedback-box">
+                    <div id="feedback-title" class="feedback-title"></div>
+                    <div id="feedback-text" class="feedback-text"></div>
+                </div>
+            </div>
+
+            <button id="btn-next" class="action-btn" style="display:none;" onclick="nextQuestion()">Siguiente pregunta</button>
+            <button class="action-btn btn-secondary" style="margin-top:15px; padding: 10px; font-size: 0.9rem;" onclick="goHome()">🏠 Volver al menú (Perderás el progreso)</button>
+        </div>
+
+        <!-- PANTALLA RESULTADOS -->
+        <div id="screen-results" class="screen">
+            <div class="card-home results-card">
+                <h2>RESULTADO DEL REPASO</h2>
+                
+                <div class="score-circle">
+                    <h3 id="res-score">0</h3>
+                    <p id="res-total">/ 50</p>
+                </div>
+                
+                <div id="res-interpretation" class="interpretation"></div>
+                
+                <div class="results-stats">
+                    <div class="r-stat">
+                        <span id="res-perc">0%</span>
+                        <small>Aciertos</small>
+                    </div>
+                    <div class="r-stat stat-correct">
+                        <span id="res-correct">0</span>
+                        <small>Correctas</small>
+                    </div>
+                    <div class="r-stat stat-incorrect">
+                        <span id="res-incorrect">0</span>
+                        <small>Incorrectas</small>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="action-btn" onclick="showReview()">🔍 REVISAR MIS ERRORES</button>
+                    <button class="action-btn btn-secondary" onclick="goHome()">🔄 Volver al Inicio</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA REVISIÓN -->
+        <div id="screen-review" class="screen">
+            <div class="review-header">
+                <h2>Revisión de Errores</h2>
+                <button class="action-btn btn-secondary" style="width: auto; padding: 10px 20px; margin: 0;" onclick="goHome()">Volver al Inicio</button>
+            </div>
+            <div id="review-container">
+                <!-- Tarjetas de revisión JS -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const rawQuestions = [{"unit": 1, "type": "Conceptual", "text": "\u00bfCu\u00e1l es la principal diferencia conceptual entre E-Commerce y E-Business seg\u00fan la Unidad 1?", "options": [{"text": "El E-Commerce incluye la transformaci\u00f3n cultural de la empresa, mientras que el E-Business solo es la venta online.", "isCorrect": false}, {"text": "El E-Commerce se refiere a las transacciones de compra/venta, mientras que el E-Business abarca la integraci\u00f3n tecnol\u00f3gica de todos los procesos internos y externos.", "isCorrect": true}, {"text": "El E-Commerce es aplicable solo a empresas B2B, y el E-Business es exclusivo para B2C.", "isCorrect": false}, {"text": "No existe diferencia pr\u00e1ctica; ambos t\u00e9rminos son sin\u00f3nimos en la econom\u00eda digital.", "isCorrect": false}], "explanation": "El e-commerce se limita a la transacci\u00f3n comercial mediada por tecnolog\u00eda, mientras que el e-business coordina los procesos generales (abastecimiento, inventario, talento humano, CRM) mediante herramientas digitales."}, {"unit": 1, "type": "Conceptual", "text": "En el marco de la planificaci\u00f3n digital, \u00bfcu\u00e1l es la diferencia entre un 'Canal' y una 'Herramienta'?", "options": [{"text": "El canal es el objetivo final a alcanzar y la herramienta es el recurso econ\u00f3mico.", "isCorrect": false}, {"text": "El canal es la estrategia general y la herramienta es el indicador num\u00e9rico.", "isCorrect": false}, {"text": "El canal es el medio donde ocurre la interacci\u00f3n (ej. red social), y la herramienta es el recurso t\u00e9cnico para ejecutarla o medirla (ej. un CRM).", "isCorrect": true}, {"text": "El canal es exclusivamente f\u00edsico (ej. tienda) y la herramienta es exclusivamente digital (ej. sitio web).", "isCorrect": false}], "explanation": "El canal indica el lugar de contacto con el cliente, mientras que la herramienta facilita la gesti\u00f3n, ejecuci\u00f3n o medici\u00f3n de las acciones en dicho canal."}, {"unit": 1, "type": "Conceptual", "text": "Dentro del modelo de la Cadena de Valor de Porter aplicada a entornos digitales, \u00bfqu\u00e9 elemento se incorpora fundamentalmente adem\u00e1s del flujo de productos y dinero?", "options": [{"text": "El flujo de jerarqu\u00edas corporativas.", "isCorrect": false}, {"text": "El flujo de instalaciones f\u00edsicas.", "isCorrect": false}, {"text": "El flujo de datos e informaci\u00f3n en tiempo real.", "isCorrect": true}, {"text": "El flujo de recursos de responsabilidad social.", "isCorrect": false}], "explanation": "En un entorno digital, la cadena de valor incorpora flujos de datos vitales (consultas, inventarios, notificaciones, rese\u00f1as) que conectan las actividades primarias y de apoyo."}, {"unit": 1, "type": "Conceptual", "text": "\u00bfC\u00f3mo se define el nivel de 'Transformaci\u00f3n Digital' organizacional en comparaci\u00f3n con la simple 'Digitizaci\u00f3n'?", "options": [{"text": "La transformaci\u00f3n redise\u00f1a el modelo de valor, capacidades y cultura; la digitizaci\u00f3n solo pasa informaci\u00f3n anal\u00f3gica a formato digital.", "isCorrect": true}, {"text": "La digitizaci\u00f3n implica modificar completamente la forma de competir, mientras que la transformaci\u00f3n es solo comprar software.", "isCorrect": false}, {"text": "Ambas significan exactamente lo mismo dentro del diagn\u00f3stico de madurez digital.", "isCorrect": false}, {"text": "La transformaci\u00f3n digital es un proceso exclusivo del departamento de TI, mientras que la digitizaci\u00f3n es responsabilidad de Marketing.", "isCorrect": false}], "explanation": "Digitizar es un cambio de formato (f\u00edsico a digital). La transformaci\u00f3n digital implica un cambio profundo y estrat\u00e9gico en el modelo de negocio y la cultura organizacional."}, {"unit": 1, "type": "Conceptual", "text": "\u00bfQu\u00e9 caracter\u00edstica define al modelo de negocio digital de tipo 'Marketplace o plataforma'?", "options": [{"text": "Vende \u00fanicamente productos fabricados por los propios due\u00f1os de la plataforma.", "isCorrect": false}, {"text": "Conecta a dos o m\u00e1s grupos (ej. compradores y vendedores) y obtiene ingresos por comisiones o tarifas.", "isCorrect": true}, {"text": "Ofrece un software contable bajo demanda con pago de suscripci\u00f3n mensual.", "isCorrect": false}, {"text": "Monetiza exclusivamente captando la atenci\u00f3n del usuario para mostrarle publicidad gubernamental.", "isCorrect": false}], "explanation": "El Marketplace act\u00faa como intermediario digital, facilitando la interacci\u00f3n entre oferta y demanda (efecto de red) y cobrando por facilitar este ecosistema."}, {"unit": 1, "type": "Conceptual", "text": "\u00bfCu\u00e1l es el prop\u00f3sito del criterio SMART al formular objetivos digitales?", "options": [{"text": "Garantizar que el objetivo sea creativo y enfocado en dise\u00f1o gr\u00e1fico.", "isCorrect": false}, {"text": "Asegurar que el objetivo se centre \u00fanicamente en conseguir m\u00e1s seguidores en redes sociales.", "isCorrect": false}, {"text": "Establecer resultados que sean Espec\u00edficos, Medibles, Alcanzables, Relevantes y con un Tiempo definido.", "isCorrect": true}, {"text": "Definir t\u00e1cticas tecnol\u00f3gicas complejas utilizando Inteligencia Artificial.", "isCorrect": false}], "explanation": "El m\u00e9todo SMART (Specific, Measurable, Achievable, Realistic/Relevant, Time-bound) evita metas vagas y permite evaluar el \u00e9xito real de una estrategia."}, {"unit": 1, "type": "Conceptual", "text": "\u00bfQu\u00e9 son las 'm\u00e9tricas de vanidad' en la evaluaci\u00f3n de objetivos digitales?", "options": [{"text": "Indicadores que miden el retorno de inversi\u00f3n (ROI) directo de una campa\u00f1a.", "isCorrect": false}, {"text": "Datos cualitativos obtenidos a trav\u00e9s de encuestas de satisfacci\u00f3n profunda.", "isCorrect": false}, {"text": "N\u00fameros que se ven bien superficialmente (ej. 'me gusta') pero que no demuestran captaci\u00f3n, conversi\u00f3n o rentabilidad real.", "isCorrect": true}, {"text": "M\u00e9tricas utilizadas exclusivamente en el sector de la moda y cosm\u00e9tica.", "isCorrect": false}], "explanation": "Las m\u00e9tricas de vanidad inflan el ego de la marca pero no est\u00e1n directamente vinculadas a objetivos de negocio como ingresos, reducci\u00f3n de costos o retenci\u00f3n."}, {"unit": 1, "type": "Conceptual", "text": "Dentro de la clasificaci\u00f3n de medios en una estrategia digital, \u00bfqu\u00e9 es un 'medio ganado'?", "options": [{"text": "Aquel que la empresa controla totalmente, como su sitio web.", "isCorrect": false}, {"text": "Aquel donde la empresa paga para obtener mayor alcance, como Google Ads.", "isCorrect": false}, {"text": "El alcance obtenido org\u00e1nicamente mediante recomendaciones, rese\u00f1as y menciones espont\u00e1neas de terceros.", "isCorrect": true}, {"text": "El premio econ\u00f3mico que recibe una empresa por ganar un concurso de innovaci\u00f3n.", "isCorrect": false}], "explanation": "Los medios ganados (Earned Media) son el resultado de una buena reputaci\u00f3n y experiencia del cliente, manifestada en el 'boca a boca' digital."}, {"unit": 1, "type": "Application", "text": "Una Pyme local tiene una p\u00e1gina de Facebook donde sube fotos de sus productos, pero los pedidos se anotan en un cuaderno y el inventario se revisa visualmente en bodega. \u00bfEn qu\u00e9 nivel de madurez digital se encuentra principalmente?", "options": [{"text": "Nivel inicial: herramientas aisladas, datos dispersos y alta dependencia de procesos manuales.", "isCorrect": true}, {"text": "Nivel integrado: los canales digitales est\u00e1n coordinados con la operaci\u00f3n diaria.", "isCorrect": false}, {"text": "Nivel en desarrollo: existen sistemas parciales interconectados.", "isCorrect": false}, {"text": "Nivel optimizado: la organizaci\u00f3n aprende y automatiza continuamente.", "isCorrect": false}], "explanation": "Al usar tecnolog\u00eda solo para exhibir (redes) pero mantener procesos core anal\u00f3gicos y desconectados, la empresa se ubica en el nivel inicial o incipiente de madurez."}, {"unit": 1, "type": "Application", "text": "Una academia de idiomas ofrece una plataforma en l\u00ednea donde los estudiantes pagan una tarifa fija mensual para acceder ilimitadamente a clases grabadas y materiales. \u00bfQu\u00e9 modelo de negocio digital est\u00e1 aplicando?", "options": [{"text": "Freemium", "isCorrect": false}, {"text": "Suscripci\u00f3n", "isCorrect": true}, {"text": "Bajo demanda (On-demand)", "isCorrect": false}, {"text": "Publicidad", "isCorrect": false}], "explanation": "El modelo de suscripci\u00f3n se basa en cobrar de manera peri\u00f3dica (mensual, anual) para garantizar el acceso continuo al valor entregado, dependiendo de la retenci\u00f3n del cliente."}, {"unit": 1, "type": "Application", "text": "Una ferreter\u00eda industrial vende herramientas especializadas al por mayor exclusivamente a empresas constructoras mediante un portal web privado. \u00bfQu\u00e9 tipo de relaci\u00f3n comercial digital es esta?", "options": [{"text": "B2C (Business to Consumer)", "isCorrect": false}, {"text": "C2C (Consumer to Consumer)", "isCorrect": false}, {"text": "B2B (Business to Business)", "isCorrect": true}, {"text": "C2B (Consumer to Business)", "isCorrect": false}], "explanation": "El enfoque B2B involucra transacciones entre organizaciones, caracterizadas generalmente por compras por volumen, evaluaciones t\u00e9cnicas y negociaciones a largo plazo."}, {"unit": 1, "type": "Application", "text": "Si una organizaci\u00f3n decide implementar un software CRM (Customer Relationship Management) para registrar el historial y consultas de todos sus clientes, \u00bfqu\u00e9 actividad de la cadena de valor est\u00e1 apoyando directamente?", "options": [{"text": "Log\u00edstica de entrada", "isCorrect": false}, {"text": "Marketing, ventas y servicio", "isCorrect": true}, {"text": "Desarrollo de tecnolog\u00eda de producci\u00f3n", "isCorrect": false}, {"text": "Abastecimiento a proveedores", "isCorrect": false}], "explanation": "El CRM impacta directamente en las actividades primarias de marketing, seguimiento de ventas y servicio postventa, centralizando la informaci\u00f3n del cliente."}, {"unit": 1, "type": "Application", "text": "Selecciona la opci\u00f3n que representa un objetivo formulado correctamente bajo el modelo SMART:", "options": [{"text": "Quiero ser la marca l\u00edder en ventas de zapatos en todo el pa\u00eds lo antes posible.", "isCorrect": false}, {"text": "Conseguir que mucha m\u00e1s gente nos conozca a trav\u00e9s de las redes sociales.", "isCorrect": false}, {"text": "Incrementar en un 15% las ventas online de la categor\u00eda 'deportes' durante el pr\u00f3ximo trimestre.", "isCorrect": true}, {"text": "Mejorar la calidad de nuestro producto para satisfacer completamente al cliente.", "isCorrect": false}], "explanation": "La opci\u00f3n correcta es Espec\u00edfica (ventas categor\u00eda deportes), Medible (15%), Temporal (pr\u00f3ximo trimestre) y es Realista/Relevante en un contexto comercial."}, {"unit": 1, "type": "Application", "text": "Una empresa de electrodom\u00e9sticos integra su cat\u00e1logo web con su sistema de inventario y facturaci\u00f3n. Cuando un cliente compra en l\u00ednea, el inventario se reduce autom\u00e1ticamente en la bodega y contabilidad recibe el registro. Esto es un ejemplo claro de:", "options": [{"text": "Una acci\u00f3n exclusiva de E-commerce sin conexi\u00f3n operativa.", "isCorrect": false}, {"text": "E-business y digitalizaci\u00f3n de procesos internos.", "isCorrect": true}, {"text": "Una simple t\u00e1ctica de marketing digital aislada.", "isCorrect": false}, {"text": "Digitizaci\u00f3n de archivos PDF corporativos.", "isCorrect": false}], "explanation": "La conexi\u00f3n tecnol\u00f3gica de la transacci\u00f3n (e-commerce) con las \u00e1reas de bodega y finanzas demuestra la implementaci\u00f3n de pr\u00e1cticas de E-business para coordinar el negocio."}, {"unit": 1, "type": "Application", "text": "Una plataforma permite que personas comunes publiquen sus c\u00e1maras fotogr\u00e1ficas usadas para que otros usuarios las compren. La plataforma solo cobra una comisi\u00f3n si se concreta la venta. \u00bfQu\u00e9 modelo comercial aplica?", "options": [{"text": "B2C", "isCorrect": false}, {"text": "C2C (Consumidor a Consumidor)", "isCorrect": true}, {"text": "B2B", "isCorrect": false}, {"text": "C2B", "isCorrect": false}], "explanation": "El modelo C2C facilita el intercambio comercial directamente entre particulares (consumidores), proporcionando la infraestructura tecnol\u00f3gica y las reglas de seguridad."}, {"unit": 1, "type": "Application", "text": "Un emprendedor quiere aplicar el modelo 'Freemium' para su nueva app de meditaci\u00f3n. \u00bfQu\u00e9 acci\u00f3n debe realizar?", "options": [{"text": "Cobrar desde el primer d\u00eda y no ofrecer ninguna prueba.", "isCorrect": false}, {"text": "Ofrecer un paquete b\u00e1sico de meditaciones gratis y cobrar una suscripci\u00f3n por funciones avanzadas o cursos completos.", "isCorrect": true}, {"text": "Pagar a los usuarios para que descarguen y utilicen la aplicaci\u00f3n m\u00f3vil.", "isCorrect": false}, {"text": "Mostrar publicidad invasiva en toda la pantalla sin opci\u00f3n a removerla nunca.", "isCorrect": false}], "explanation": "El modelo freemium atrae volumen con una capa gratuita funcional (Free) y monetiza convirtiendo a un porcentaje de usuarios a una versi\u00f3n de pago (Premium)."}, {"unit": 1, "type": "Application", "text": "Un hospital decide digitalizar las historias cl\u00ednicas de sus pacientes. Antes, cuando un paciente iba a otra \u00e1rea, llevaba su carpeta de papel; ahora el especialista ve el historial actualizado en su computadora. Esto impacta principalmente en la dimensi\u00f3n de madurez digital de:", "options": [{"text": "Procesos, operaciones y flujo de datos.", "isCorrect": true}, {"text": "Marketing digital y publicidad pagada.", "isCorrect": false}, {"text": "Relaciones B2B con los proveedores de medicinas.", "isCorrect": false}, {"text": "Segmentaci\u00f3n demogr\u00e1fica del paciente.", "isCorrect": false}], "explanation": "La digitalizaci\u00f3n de registros m\u00e9dicos es una mejora central en los procesos internos, la estandarizaci\u00f3n y la disponibilidad de datos de calidad para la operaci\u00f3n (e-health)."}, {"unit": 1, "type": "Application", "text": "Una universidad utiliza una plataforma gratuita (Spotify) para publicar podcasts con consejos para aspirantes universitarios. Luego, dirige a los oyentes a su p\u00e1gina de admisiones. Seg\u00fan la clasificaci\u00f3n de medios, el podcast en esa plataforma externa es:", "options": [{"text": "Un medio estrictamente pagado (SEM).", "isCorrect": false}, {"text": "Una t\u00e1ctica alojada en un canal (plataforma externa).", "isCorrect": true}, {"text": "Una herramienta de automatizaci\u00f3n de ventas (CRM).", "isCorrect": false}, {"text": "Un medio ganado producto exclusivo de las rese\u00f1as.", "isCorrect": false}], "explanation": "La publicaci\u00f3n de contenido en una plataforma como Spotify es el uso de un canal (donde ocurre la interacci\u00f3n) con una t\u00e1ctica de contenido educativo orientada a captar atenci\u00f3n."}, {"unit": 1, "type": "Analysis", "text": "El gerente de una empresa de seguros menciona: 'Nuestra transformaci\u00f3n digital consistir\u00e1 en comprar el CRM m\u00e1s caro del mercado para que nuestras ventas suban solas'. \u00bfPor qu\u00e9 esta afirmaci\u00f3n evidencia un error estrat\u00e9gico seg\u00fan los conceptos de madurez digital?", "options": [{"text": "Porque el CRM no sirve para ventas, solo sirve para publicidad.", "isCorrect": false}, {"text": "Porque asume que la tecnolog\u00eda por s\u00ed sola resuelve problemas, ignorando el redise\u00f1o de procesos, capacitaci\u00f3n del personal y adopci\u00f3n cultural.", "isCorrect": true}, {"text": "Porque la transformaci\u00f3n digital solo se aplica adquiriendo robots industriales.", "isCorrect": false}, {"text": "Porque la empresa de seguros no puede ser B2B, sino solo C2C.", "isCorrect": false}], "explanation": "La transformaci\u00f3n digital es un cambio organizacional. Implementar herramientas tecnol\u00f3gicas sin capacitar a las personas, liderar el cambio ni integrar procesos suele fracasar (brecha de adopci\u00f3n)."}, {"unit": 1, "type": "Analysis", "text": "Una tienda virtual de artesan\u00edas recibe muchas visitas y consultas (marketing eficiente), pero los clientes se quejan de que sus env\u00edos demoran semanas y llegan equivocados (log\u00edstica deficiente). Desde la \u00f3ptica de la Cadena de Valor Digital, \u00bfqu\u00e9 debe priorizar la empresa?", "options": [{"text": "Aumentar el presupuesto en publicidad en Instagram para traer m\u00e1s visitantes y compensar las quejas.", "isCorrect": false}, {"text": "Detener temporalmente las ventas y volver a operar exclusivamente con un local f\u00edsico.", "isCorrect": false}, {"text": "Diagnosticar y digitalizar los procesos de la log\u00edstica de salida y el flujo de datos con las empresas de mensajer\u00eda.", "isCorrect": true}, {"text": "Cambiar el modelo de negocio inmediatamente a C2B.", "isCorrect": false}], "explanation": "El cuello de botella est\u00e1 en la 'log\u00edstica de salida'. El marketing genera demanda, pero si las actividades de operaci\u00f3n/entrega no est\u00e1n sincronizadas, la promesa de valor se rompe y destruye reputaci\u00f3n."}, {"unit": 1, "type": "Analysis", "text": "Una empresa tiene el siguiente objetivo: 'Aumentar las publicaciones en redes a 5 por semana durante este mes'. Analiza este objetivo: \u00bfPor qu\u00e9 es estructuralmente deficiente desde un enfoque estrat\u00e9gico de resultados?", "options": [{"text": "Porque 5 publicaciones por semana son insuficientes; deben ser al menos 20.", "isCorrect": false}, {"text": "Porque describe una actividad operativa/t\u00e1ctica, pero no expresa un resultado medible de impacto para el negocio (ej. aumento de consultas o ventas).", "isCorrect": true}, {"text": "Porque carece de un l\u00edmite temporal de medici\u00f3n.", "isCorrect": false}, {"text": "Porque no especifica qu\u00e9 red social se va a utilizar.", "isCorrect": false}], "explanation": "Un objetivo estrat\u00e9gico persigue un cambio o resultado (captar leads, vender, retener). Hacer publicaciones es solo una acci\u00f3n que mide 'actividad', no retorno."}, {"unit": 1, "type": "Analysis", "text": "Si una empresa identifica en su diagn\u00f3stico FODA digital que tiene una 'dependencia exclusiva de pautas pagadas en Facebook' y que 'los costos de los anuncios suben cada a\u00f1o', \u00bfcu\u00e1l ser\u00eda la estrategia m\u00e1s coherente a largo plazo?", "options": [{"text": "Solicitar cr\u00e9ditos bancarios para pagar m\u00e1s anuncios en Facebook.", "isCorrect": false}, {"text": "Desarrollar canales propios (ej. sitio web, base de datos de correos) y mejorar el contenido para reducir la dependencia algor\u00edtmica externa.", "isCorrect": true}, {"text": "Abandonar internet y enfocarse \u00fanicamente en repartir folletos impresos en la calle.", "isCorrect": false}, {"text": "Comprar seguidores falsos para dar la ilusi\u00f3n de \u00e9xito org\u00e1nico.", "isCorrect": false}], "explanation": "Fortalecer canales propios (Owned Media) reduce la vulnerabilidad frente a aumentos de costos publicitarios (Paid Media) y cambios en algoritmos de plataformas de terceros."}, {"unit": 1, "type": "Analysis", "text": "En una MIPYME que recibe pedidos por WhatsApp, el vendedor anota en un papel, le grita al bodeguero y este \u00faltimo empaca emp\u00edricamente. Al revisar la madurez digital, la principal 'brecha' inicial para solucionar no es comprar inteligencia artificial, sino:", "options": [{"text": "Abrir una cuenta en TikTok para modernizar la imagen de la empresa.", "isCorrect": false}, {"text": "Despedir al vendedor y contratar a un ingeniero en sistemas.", "isCorrect": false}, {"text": "Estandarizar el proceso, definir responsables y centralizar el registro en una base de datos simple (ej. una hoja de c\u00e1lculo compartida).", "isCorrect": true}, {"text": "Adquirir un brazo rob\u00f3tico para el empaque en la bodega.", "isCorrect": false}], "explanation": "Antes de automatizar o invertir en tecnolog\u00edas avanzadas, el proceso debe existir de forma estructurada y l\u00f3gica. La soluci\u00f3n inicial requiere orden, estandarizaci\u00f3n de datos y responsabilidades claras."}, {"unit": 1, "type": "Analysis", "text": "Al evaluar modelos digitales, una plataforma que conecta paseadores de perros con due\u00f1os de mascotas exige el pago del servicio directamente a trav\u00e9s de su app para asegurar calidad y evitar enga\u00f1os. \u00bfQu\u00e9 criterio de viabilidad est\u00e1 gestionando fuertemente esta acci\u00f3n?", "options": [{"text": "La escalabilidad algor\u00edtmica pura.", "isCorrect": false}, {"text": "El mecanismo de confianza, seguridad y retenci\u00f3n de valor dentro del ecosistema.", "isCorrect": true}, {"text": "El modelo Freemium de adquisici\u00f3n.", "isCorrect": false}, {"text": "El posicionamiento SEO en buscadores web.", "isCorrect": false}], "explanation": "Para los modelos C2C o de plataforma, generar un entorno confiable que centralice pagos y arbitre conflictos (resoluci\u00f3n de problemas) es el pilar que sostiene el modelo de negocio."}, {"unit": 1, "type": "Analysis", "text": "Si una empresa invierte el orden l\u00f3gico y primero compra una herramienta (ej. un software de Email Marketing) antes de definir su diagn\u00f3stico y objetivos, el riesgo principal es:", "options": [{"text": "Que el software funcione m\u00e1s r\u00e1pido de lo esperado.", "isCorrect": false}, {"text": "Que las t\u00e1cticas queden dispersas, se consuman recursos en funciones innecesarias y no se logre impacto comercial.", "isCorrect": true}, {"text": "Que la empresa se transforme autom\u00e1ticamente en un modelo B2B.", "isCorrect": false}, {"text": "Que los clientes exijan atenci\u00f3n exclusivamente presencial.", "isCorrect": false}], "explanation": "La tecnolog\u00eda siempre debe subordinarse a la estrategia. Elegir primero la herramienta suele terminar en 'soluciones en busca de problemas', generando gastos sin retorno (s\u00edndrome del objeto brillante)."}, {"unit": 2, "type": "Conceptual", "text": "Seg\u00fan el modelo de las 5 A de Kotler sobre el nuevo consumidor digital, \u00bfcu\u00e1l es la etapa donde el consumidor eval\u00faa informaci\u00f3n activamente, lee rese\u00f1as y compara con competidores?", "options": [{"text": "Aware (Conocer)", "isCorrect": false}, {"text": "Act (Actuar)", "isCorrect": false}, {"text": "Advocate (Recomendar)", "isCorrect": false}, {"text": "Ask (Preguntar / Investigar)", "isCorrect": true}], "explanation": "En la etapa 'Ask', el cliente cuestiona, investiga en foros, revisa comentarios (prueba social) y compara antes de tomar la decisi\u00f3n final de compra."}, {"unit": 2, "type": "Conceptual", "text": "\u00bfQu\u00e9 concepto define a la representaci\u00f3n semificticia del cliente ideal, construida con datos sociodemogr\u00e1ficos, h\u00e1bitos digitales, frustraciones y motivaciones?", "options": [{"text": "Mercado Meta general.", "isCorrect": false}, {"text": "Lead Magnet.", "isCorrect": false}, {"text": "Buyer Persona.", "isCorrect": true}, {"text": "Customer Journey.", "isCorrect": false}], "explanation": "El Buyer Persona humaniza la segmentaci\u00f3n. Le da rostro y contexto a los datos para dise\u00f1ar contenidos y mensajes emp\u00e1ticos y altamente dirigidos."}, {"unit": 2, "type": "Conceptual", "text": "En un embudo de conversi\u00f3n (Funnel), \u00bfqu\u00e9 significan las siglas TOFU?", "options": [{"text": "Top of the Funnel (Parte alta), enfocada en atraer tr\u00e1fico y generar conciencia de un problema/necesidad.", "isCorrect": true}, {"text": "Tools for Users (Herramientas para Usuarios), enfocada en programar chatbots.", "isCorrect": false}, {"text": "Time of Funnel Use (Tiempo de uso del embudo), m\u00e9trica que mide los minutos en el sitio web.", "isCorrect": false}, {"text": "Bottom of the Funnel (Parte baja), enfocada exclusivamente en el cierre agresivo de ventas.", "isCorrect": false}], "explanation": "TOFU corresponde al descubrimiento. Aqu\u00ed los usuarios buscan educaci\u00f3n e informaci\u00f3n amplia. A\u00fan no est\u00e1n listos para comprar, por lo que el contenido debe ser informativo, no promocional puro."}, {"unit": 2, "type": "Conceptual", "text": "En el contexto de comercio local (Ej. Cuenca o Ecuador), \u00bfqu\u00e9 fen\u00f3meno describe el comportamiento donde un cliente ve un anuncio en redes, consulta por WhatsApp y termina pagando f\u00edsicamente en la tienda?", "options": [{"text": "Comportamiento exclusivamente Offline.", "isCorrect": false}, {"text": "Comportamiento lineal y unidireccional de compra C2B.", "isCorrect": false}, {"text": "Comportamiento del consumidor h\u00edbrido u omnicanal.", "isCorrect": true}, {"text": "Comercio electr\u00f3nico transfronterizo puro.", "isCorrect": false}], "explanation": "El consumidor actual no separa lo digital de lo f\u00edsico. Su recorrido es h\u00edbrido y transversal, lo que exige que la experiencia en l\u00ednea se conecte eficientemente con la operaci\u00f3n en el punto de venta."}, {"unit": 2, "type": "Conceptual", "text": "\u00bfQu\u00e9 es la Omnicanalidad a diferencia de la Multicanalidad?", "options": [{"text": "La multicanalidad integra datos; la omnicanalidad opera canales separados.", "isCorrect": false}, {"text": "La omnicanalidad integra la informaci\u00f3n y la experiencia entre canales (sin fisuras), mientras que la multicanalidad es tener varios canales operando independientemente sin conexi\u00f3n.", "isCorrect": true}, {"text": "Ambos conceptos significan no utilizar internet y centrarse en servicio presencial.", "isCorrect": false}, {"text": "La omnicanalidad es solo para B2B y la multicanalidad para B2C.", "isCorrect": false}], "explanation": "En la omnicanalidad, si inicias un chat web y luego pasas a tienda f\u00edsica o app, el agente de ventas ya conoce tu historial. En la multicanalidad, el cliente debe repetir todo desde cero en cada canal."}, {"unit": 2, "type": "Conceptual", "text": "Dentro de las estrategias de posicionamiento en buscadores, \u00bfcu\u00e1l es la diferencia central entre SEO y SEM?", "options": [{"text": "El SEO es publicidad pagada por clic (resultados inmediatos), mientras que el SEM es posicionamiento org\u00e1nico con contenido a mediano plazo.", "isCorrect": false}, {"text": "El SEO busca visibilidad org\u00e1nica optimizando la web; el SEM requiere inversi\u00f3n pagada para aparecer en resultados patrocinados.", "isCorrect": true}, {"text": "El SEO se aplica solo en redes sociales, y el SEM solo aplica en plataformas de streaming.", "isCorrect": false}, {"text": "No existe diferencia; SEO y SEM son plataformas de env\u00edo de correos masivos.", "isCorrect": false}], "explanation": "SEO (Search Engine Optimization) trabaja sobre el c\u00f3digo y contenido para ganar relevancia gratis en el tiempo. SEM (Search Engine Marketing) puja con dinero para salir de inmediato arriba."}, {"unit": 2, "type": "Conceptual", "text": "\u00bfQu\u00e9 es un 'Lead Magnet' en una estrategia de captaci\u00f3n digital?", "options": [{"text": "Una t\u00e9cnica ilegal para robar datos de tarjetas de cr\u00e9dito.", "isCorrect": false}, {"text": "Un contenido de valor (gu\u00eda gratuita, plantilla, descuento) que se ofrece a cambio de los datos de contacto de un prospecto.", "isCorrect": true}, {"text": "Una pasarela de pago magn\u00e9tica para tiendas f\u00edsicas.", "isCorrect": false}, {"text": "Una etapa final del embudo donde se elimina a los clientes que no compraron.", "isCorrect": false}], "explanation": "El 'Im\u00e1n de prospectos' (Lead Magnet) supera la resistencia del usuario a dejar sus datos entregando valor inmediato (educativo o econ\u00f3mico), lo que inicia el ciclo de nutrici\u00f3n de leads."}, {"unit": 2, "type": "Conceptual", "text": "Seg\u00fan la tipolog\u00eda general, un 'Micro Influencer' es aquel creador de contenido que generalmente posee:", "options": [{"text": "M\u00e1s de 10 millones de seguidores a nivel mundial.", "isCorrect": false}, {"text": "Ning\u00fan seguidor activo.", "isCorrect": false}, {"text": "Entre diez mil y cien mil seguidores, destacando por su comunidad de nicho y alta interacci\u00f3n.", "isCorrect": true}, {"text": "Bots automatizados que generan likes falsos.", "isCorrect": false}], "explanation": "Los micro y nano influencers suelen tener menor alcance masivo pero tasas de interacci\u00f3n (engagement) mucho mayores, gran credibilidad en temas concretos y mejor ROI para marcas locales o especializadas."}, {"unit": 2, "type": "Application", "text": "Una empresa de software ofrece un 'Webinar gratuito sobre automatizaci\u00f3n financiera'. Los usuarios se inscriben con su correo y rol laboral. Luego del evento, se les env\u00eda un correo con casos de \u00e9xito y comparativas de la herramienta de la empresa. Estos contenidos corresponden a la etapa del embudo de:", "options": [{"text": "Conciencia profunda (TOFU superior).", "isCorrect": false}, {"text": "Consideraci\u00f3n y evaluaci\u00f3n (MOFU).", "isCorrect": true}, {"text": "Cierre directo de pago final (BOFU).", "isCorrect": false}, {"text": "Atenci\u00f3n post-venta y retenci\u00f3n.", "isCorrect": false}], "explanation": "En MOFU (Middle of the funnel), el prospecto ya tiene el problema claro y est\u00e1 evaluando soluciones. Contenidos como webinars, casos de \u00e9xito y comparativas ayudan a construir la preferencia hacia tu marca."}, {"unit": 2, "type": "Application", "text": "Una tienda de ropa deportiva segmenta sus campa\u00f1as digitales mostrando anuncios espec\u00edficos de zapatillas de trail running a personas que tienen la aplicaci\u00f3n Strava instalada y visitan parques nacionales. \u00bfQu\u00e9 tipo de segmentaci\u00f3n es esta?", "options": [{"text": "Puramente Demogr\u00e1fica.", "isCorrect": false}, {"text": "Geogr\u00e1fica gen\u00e9rica.", "isCorrect": false}, {"text": "Conductual y Psicogr\u00e1fica (basada en estilos de vida, intereses y comportamiento digital).", "isCorrect": true}, {"text": "Fisiol\u00f3gica.", "isCorrect": false}], "explanation": "La segmentaci\u00f3n no se basa solo en edad o g\u00e9nero, sino en acciones observables (uso de apps de deporte) y estilos de vida (inter\u00e9s en naturaleza y running), lo cual es el gran valor de la segmentaci\u00f3n digital."}, {"unit": 2, "type": "Application", "text": "Para construir una Landing Page efectiva orientada a recolectar contactos (leads) para un programa de maestr\u00eda universitaria, \u00bfqu\u00e9 elemento debe estar prioritariamente dise\u00f1ado sin distracciones?", "options": [{"text": "Un men\u00fa con 20 enlaces a diferentes \u00e1reas del campus.", "isCorrect": false}, {"text": "Un formulario de contacto simple y un bot\u00f3n de 'Llamado a la Acci\u00f3n' (Call to Action) muy claro y visible.", "isCorrect": true}, {"text": "Un carrusel de fotograf\u00edas autom\u00e1ticas pesadas que dificulten la carga r\u00e1pida.", "isCorrect": false}, {"text": "Un foro abierto donde los competidores puedan comentar libremente.", "isCorrect": false}], "explanation": "Las Landing Pages (p\u00e1ginas de aterrizaje) tienen un prop\u00f3sito \u00fanico de conversi\u00f3n. Incluir men\u00fa de navegaci\u00f3n o distracciones provoca 'fugas' de atenci\u00f3n y reduce la cantidad de formularios enviados."}, {"unit": 2, "type": "Application", "text": "En el desarrollo de pilares de contenido, una cafeter\u00eda publica los martes sobre 'El origen campesino de sus granos' y los jueves sube 'Videos breves de c\u00f3mo hacer el mejor filtrado en casa'. \u00bfA qu\u00e9 tipo de contenido corresponde la publicaci\u00f3n del jueves?", "options": [{"text": "Contenido puramente Promocional/Comercial.", "isCorrect": false}, {"text": "Contenido Educativo, orientado a aportar valor \u00fatil sin forzar la venta inmediata.", "isCorrect": true}, {"text": "Contenido Testimonial (Prueba Social).", "isCorrect": false}, {"text": "Contenido Institucional B2B.", "isCorrect": false}], "explanation": "Ense\u00f1ar al usuario algo \u00fatil (recetas, trucos) posiciona a la marca como experta en su categor\u00eda, activa la reciprocidad y mejora la interacci\u00f3n org\u00e1nica sin cansar al p\u00fablico con publicidad directa."}, {"unit": 2, "type": "Application", "text": "Un hotel nota que la etapa 'Advocate' (Recomendaci\u00f3n) de sus clientes es nula tras su estad\u00eda. Para incentivarla, deciden aplicar la siguiente t\u00e1ctica:", "options": [{"text": "Eliminar la secci\u00f3n de rese\u00f1as de Google Maps para evitar cualquier cr\u00edtica.", "isCorrect": false}, {"text": "Enviar un correo automatizado un d\u00eda despu\u00e9s del check-out ofreciendo un cup\u00f3n de 10% en el pr\u00f3ximo viaje si el cliente califica y comenta su experiencia.", "isCorrect": true}, {"text": "Subir los precios de las habitaciones solo en temporada alta.", "isCorrect": false}, {"text": "Cambiar el logotipo de la empresa.", "isCorrect": false}], "explanation": "La recomendaci\u00f3n rara vez ocurre de manera espont\u00e1nea masiva; debe ser dise\u00f1ada y facilitada. El correo automatizado genera fricci\u00f3n baja para opinar e incentiva la fidelizaci\u00f3n mediante el cup\u00f3n."}, {"unit": 2, "type": "Application", "text": "Una marca de cosm\u00e9ticos ecol\u00f3gicos decide hacer una colaboraci\u00f3n. En lugar de pagar miles de d\u00f3lares a una actriz de televisi\u00f3n con 5 millones de seguidores gen\u00e9ricos, deciden enviar producto y colaborar con 5 dermat\u00f3logas creadoras de contenido que promedian 15.000 seguidores cada una. \u00bfQu\u00e9 buscan priorizar con esta acci\u00f3n?", "options": [{"text": "Afinidad tem\u00e1tica, credibilidad t\u00e9cnica y alta interacci\u00f3n en un nicho espec\u00edfico.", "isCorrect": true}, {"text": "Alcanzar a ni\u00f1os peque\u00f1os interesados en videojuegos.", "isCorrect": false}, {"text": "Un mayor alcance masivo a nivel internacional.", "isCorrect": false}, {"text": "Ocultar la marca para que nadie la reconozca.", "isCorrect": false}], "explanation": "El marketing de influencers moderno premia el 'ajuste' (fit) entre los valores de la marca y la autoridad t\u00e9cnica/tem\u00e1tica del creador, logrando una audiencia m\u00e1s calificada y dispuesta a comprar."}, {"unit": 2, "type": "Application", "text": "En un an\u00e1lisis del Customer Journey, una inmobiliaria detecta que luego de visitar el 'piso piloto' (etapa de Consideraci\u00f3n), los clientes desaparecen y no responden llamadas. La estrategia t\u00e1ctica digital a aplicar deber\u00eda ser:", "options": [{"text": "Dejar de construir edificios.", "isCorrect": false}, {"text": "Implementar una campa\u00f1a de 'Retargeting' (Remarketing) mostrando anuncios con testimonios de compradores felices a quienes ya visitaron la web del proyecto.", "isCorrect": true}, {"text": "Imprimir 10.000 volantes y dejarlos en los parabrisas de otra ciudad.", "isCorrect": false}, {"text": "Aumentar el tama\u00f1o de la letra en los correos electr\u00f3nicos corporativos.", "isCorrect": false}], "explanation": "El retargeting es una t\u00e1ctica MOFU/BOFU que recuerda la oferta y reduce la incertidumbre (mostrando pruebas sociales a los indecisos) exactamente a los usuarios que ya mostraron inter\u00e9s avanzado."}, {"unit": 2, "type": "Application", "text": "Al revisar las m\u00e9tricas del embudo de su tienda online, el gerente nota que 1000 personas agregan productos al carrito, pero solo 20 finalizan el pago (alta tasa de abandono de carrito). \u00bfQu\u00e9 acci\u00f3n directa de mitigaci\u00f3n digital debe realizar?", "options": [{"text": "Mejorar el contenido educativo TOFU en Instagram.", "isCorrect": false}, {"text": "Ofrecer opciones de env\u00edo m\u00e1s caras.", "isCorrect": false}, {"text": "Revisar posibles 'fricciones' en el proceso (ej. fallos en pasarela de pago, formularios muy largos) y activar correos de carrito abandonado.", "isCorrect": true}, {"text": "Cambiar la agencia de publicidad de medios impresos.", "isCorrect": false}], "explanation": "Cuando el abandono ocurre en el fondo del embudo (BOFU), el problema no es falta de inter\u00e9s o atracci\u00f3n, sino barreras transaccionales u operativas. Hay que reducir fricci\u00f3n y aplicar recordatorios."}, {"unit": 2, "type": "Application", "text": "Un centro de est\u00e9tica env\u00eda peri\u00f3dicamente por WhatsApp promociones gen\u00e9ricas a todos sus contactos sin distinci\u00f3n. Para mejorar sus resultados aplicando segmentaci\u00f3n, la t\u00e1ctica correcta ser\u00eda:", "options": [{"text": "Etiquetar en su WhatsApp Business a clientes seg\u00fan servicios consumidos (ej. tratamientos faciales vs masajes) y enviarles ofertas espec\u00edficas y relevantes.", "isCorrect": true}, {"text": "Dejar de usar WhatsApp y enviar faxes a todos los contactos.", "isCorrect": false}, {"text": "Comprar bases de datos robadas de la competencia para enviar spam masivo.", "isCorrect": false}, {"text": "Bloquear a los clientes que no han comprado en un mes.", "isCorrect": false}], "explanation": "La personalizaci\u00f3n y relevancia reducen la percepci\u00f3n de spam. El uso de etiquetas en herramientas como WA Business permite segmentar de forma b\u00e1sica e intuitiva (comportamiento previo)."}, {"unit": 2, "type": "Application", "text": "Una marca local quiere realizar marketing de afiliados. Le ofrece a un creador de contenido un enlace personalizado. \u00bfC\u00f3mo gana dinero el creador en este modelo espec\u00edfico?", "options": [{"text": "Se le paga una tarifa plana solo por publicar una foto, venda o no venda.", "isCorrect": false}, {"text": "Recibe un porcentaje de comisi\u00f3n \u00fanicamente por las ventas concretadas que provengan de su enlace o c\u00f3digo de referencia.", "isCorrect": true}, {"text": "La marca le paga con acciones (equity) de la compa\u00f1\u00eda.", "isCorrect": false}, {"text": "El creador le debe pagar a la marca para poder mencionarla.", "isCorrect": false}], "explanation": "El marketing de afiliados se basa en el desempe\u00f1o (performance). El riesgo comercial de la marca baja, pues solo remunera conversiones reales atribuibles mediante el rastreo digital."}, {"unit": 2, "type": "Analysis", "text": "Un an\u00e1lisis de la cuenta de Instagram de una empresa revela que publican 4 veces al d\u00eda promociones directas ('\u00a1C\u00f3mpralo hoy!', '-50% descuento'). Sin embargo, su tasa de interacci\u00f3n y ventas baja dr\u00e1sticamente. Estrat\u00e9gicamente, el problema es que:", "options": [{"text": "Falta pautar m\u00e1s dinero en la etapa BOFU.", "isCorrect": false}, {"text": "Existe un desequilibrio extremo hacia contenido promocional, erosionando el pilar de educaci\u00f3n, comunidad e inter\u00e9s (se percibe solo como spam).", "isCorrect": true}, {"text": "El algoritmo premia solo el texto sin im\u00e1genes.", "isCorrect": false}, {"text": "Deber\u00edan publicar 8 veces al d\u00eda.", "isCorrect": false}], "explanation": "Las redes sociales son ambientes de entretenimiento e informaci\u00f3n. Una marca hiper-promocional no aporta valor al recorrido del cliente, generando desconexi\u00f3n y p\u00e9rdida de alcance org\u00e1nico."}, {"unit": 2, "type": "Analysis", "text": "Si una empresa identifica en su 'Customer Journey' que el mayor dolor de sus clientes es la desconfianza a pagar en l\u00ednea porque perciben la p\u00e1gina insegura, la t\u00e1ctica de intervenci\u00f3n de mayor impacto inmediato ser\u00eda:", "options": [{"text": "Hacer bailes virales en TikTok.", "isCorrect": false}, {"text": "Mejorar la etapa de 'Consideraci\u00f3n/Decisi\u00f3n' incluyendo sellos de seguridad SSL, testimonios reales en video y opci\u00f3n de pago contra entrega.", "isCorrect": true}, {"text": "Cambiar el proveedor del producto principal.", "isCorrect": false}, {"text": "Reducir el presupuesto de recursos humanos.", "isCorrect": false}], "explanation": "El miedo al fraude es un freno primario. Aplicar 'prueba social' y certificaciones de pago confiables (o reducir el riesgo con pago en destino) ataca directamente la objeci\u00f3n en el momento cr\u00edtico."}, {"unit": 2, "type": "Analysis", "text": "Una marca contrat\u00f3 un 'Mega Influencer' para promocionar herramientas especializadas de construcci\u00f3n t\u00e9cnica. Aunque lograron millones de visualizaciones, tuvieron 0 ventas. Desde el an\u00e1lisis estrat\u00e9gico, el error radic\u00f3 en:", "options": [{"text": "No evaluar la afinidad del Buyer Persona: la audiencia del mega influencer buscaba entretenimiento, no maquinaria t\u00e9cnica pesada.", "isCorrect": true}, {"text": "Falt\u00f3 publicar el anuncio en domingo por la noche.", "isCorrect": false}, {"text": "Las herramientas de construcci\u00f3n son imposibles de vender en canales digitales.", "isCorrect": false}, {"text": "El mega influencer cobr\u00f3 muy barato.", "isCorrect": false}], "explanation": "Volumen (alcance) no equivale a conversi\u00f3n. Si el perfil del influencer no coincide con el nicho B2B t\u00e9cnico de la marca, el esfuerzo publicitario cae en una audiencia totalmente descalificada."}, {"unit": 2, "type": "Analysis", "text": "Una empresa tiene perfiles en Facebook y correo. Cuando el cliente escribe al correo, nadie conoce lo que habl\u00f3 por Facebook d\u00edas antes, frustrando al usuario que debe repetir toda la historia. El diagn\u00f3stico revela la ausencia de:", "options": [{"text": "Uso excesivo de SEO.", "isCorrect": false}, {"text": "Un CRM (Gestor de Relaciones) centralizado y una estrategia de omnicanalidad que unifique el contexto del cliente.", "isCorrect": true}, {"text": "Un plan de contenido visual llamativo.", "isCorrect": false}, {"text": "Marketing de afiliaci\u00f3n en las redes.", "isCorrect": false}], "explanation": "El aislamiento de los canales (silos de informaci\u00f3n) rompe la experiencia del consumidor digital. La soluci\u00f3n tecnol\u00f3gica de integraci\u00f3n (CRM) y el redise\u00f1o de procesos crean la omnicanalidad requerida."}, {"unit": 2, "type": "Analysis", "text": "Al estudiar el nuevo comportamiento del consumidor, Kotler se\u00f1ala la 'influencia horizontal'. \u00bfQu\u00e9 implicaci\u00f3n estrat\u00e9gica tiene esto para las marcas al momento de gestionar crisis en internet?", "options": [{"text": "Pueden ignorar las quejas de los clientes porque la marca siempre tiene la raz\u00f3n desde una posici\u00f3n jer\u00e1rquica.", "isCorrect": false}, {"text": "Solo deben preocuparse por lo que publiquen los peri\u00f3dicos tradicionales.", "isCorrect": false}, {"text": "Las opiniones de pares, foros y comunidades pesan m\u00e1s que el discurso publicitario oficial, obligando a las marcas a responder con transparencia y gestionar su reputaci\u00f3n en tiempo real.", "isCorrect": true}, {"text": "Deben denunciar a las redes sociales para que borren todo lo negativo autom\u00e1ticamente.", "isCorrect": false}], "explanation": "El mercado es hoy una conversaci\u00f3n entre pares. La publicidad corporativa vertical ha perdido peso frente a la validaci\u00f3n social horizontal (comunidad). Las marcas no pueden ocultar las fallas de servicio."}, {"unit": 2, "type": "Analysis", "text": "Un emprendedor se obsesiona con tener un sitio web muy complejo, con animaciones pesadas y elementos 3D. Las anal\u00edticas muestran que el 80% de su audiencia navega por celular con planes de datos b\u00e1sicos y abandonan la web al segundo 3 (alta tasa de rebote). \u00bfQu\u00e9 principio ha violado?", "options": [{"text": "La construcci\u00f3n centrada en el dise\u00f1o gr\u00e1fico puro ignorando la investigaci\u00f3n de los h\u00e1bitos y el contexto tecnogr\u00e1fico de su Buyer Persona (Mobile First).", "isCorrect": true}, {"text": "El principio \u00e9tico de protecci\u00f3n de datos personales.", "isCorrect": false}, {"text": "La regla de utilizar exclusivamente inteligencia artificial para programar.", "isCorrect": false}, {"text": "La falta de pauta agresiva en SEM.", "isCorrect": false}], "explanation": "Conocer la demograf\u00eda no es suficiente; la tecnograf\u00eda (c\u00f3mo y con qu\u00e9 dispositivos acceden) es vital. Una mala experiencia de usuario (tiempos de carga altos en m\u00f3viles) anula cualquier dise\u00f1o visual."}, {"unit": 2, "type": "Analysis", "text": "El concepto de 'Storytelling' en marketing digital no es inventar cuentos ficticios, sino:", "options": [{"text": "Traducir los manuales t\u00e9cnicos del producto a un formato de audio.", "isCorrect": false}, {"text": "Comunicar la propuesta de valor mediante estructuras narrativas que generan empat\u00eda, conexi\u00f3n emocional y prop\u00f3sito compartido, superando la fr\u00eda venta por atributos.", "isCorrect": true}, {"text": "Copiar los guiones de series famosas y ponerles el nombre de la empresa.", "isCorrect": false}, {"text": "Mentir sobre el origen de los productos para parecer ecol\u00f3gicos (Greenwashing).", "isCorrect": false}], "explanation": "Los consumidores conectan con historias humanas, obst\u00e1culos superados y causas. El storytelling narra por qu\u00e9 haces lo que haces, haciendo la marca memorable en un mar de ofertas similares."}];
+        
+        let currentQuiz = [];
+        let currentIndex = 0;
+        let score = 0;
+        let wrongAnswers = [];
+        let hasAnswered = false;
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function startQuiz(mode) {
+            let filtered = [];
+            if(mode === 'u1') {
+                filtered = rawQuestions.filter(q => q.unit === 1);
+                document.getElementById('quiz-title').innerText = "UNIDAD 1 | Estrategia y E-Business";
+            } else if(mode === 'u2') {
+                filtered = rawQuestions.filter(q => q.unit === 2);
+                document.getElementById('quiz-title').innerText = "UNIDAD 2 | Consumidor y Conversión";
+            } else {
+                filtered = [...rawQuestions];
+                document.getElementById('quiz-title').innerText = "REPASO COMPLETO | Unidades 1 y 2";
+            }
+
+            // Clonar profundo y barajar preguntas
+            currentQuiz = shuffleArray(JSON.parse(JSON.stringify(filtered)));
+            
+            // Barajar opciones
+            currentQuiz.forEach(q => {
+                q.options = shuffleArray(q.options);
+            });
+
+            currentIndex = 0;
+            score = 0;
+            wrongAnswers = [];
+            
+            updateTopStats();
+            renderQuestion();
+            switchScreen('screen-quiz');
+        }
+
+        function updateTopStats() {
+            document.getElementById('count-correct').innerText = score;
+            document.getElementById('count-incorrect').innerText = wrongAnswers.length;
+            let answered = score + wrongAnswers.length;
+            let perc = answered === 0 ? 0 : Math.round((score / answered) * 100);
+            document.getElementById('count-percentage').innerText = perc;
+        }
+
+        function renderQuestion() {
+            hasAnswered = false;
+            let q = currentQuiz[currentIndex];
+            
+            // UI setup
+            document.getElementById('question-counter').innerText = `Pregunta ${currentIndex + 1} de ${currentQuiz.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex) / currentQuiz.length) * 100}%`;
+            
+            let unitText = q.unit === 1 ? "UNIDAD 1" : "UNIDAD 2";
+            document.getElementById('question-meta').innerText = `${unitText} | ${q.type}`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((opt, index) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.onclick = () => handleAnswer(opt, btn, q);
+                
+                let letterSpan = document.createElement('span');
+                letterSpan.className = 'letter-label';
+                letterSpan.innerText = letters[index] + '.';
+                
+                let textSpan = document.createElement('span');
+                textSpan.innerText = opt.text;
+                
+                btn.appendChild(letterSpan);
+                btn.appendChild(textSpan);
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('feedback-container');
+            feedback.style.display = 'none';
+            feedback.className = 'feedback-box';
+            
+            document.getElementById('btn-next').style.display = 'none';
+        }
+
+        function handleAnswer(selectedOpt, selectedBtn, questionObj) {
+            if(hasAnswered) return;
+            hasAnswered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('feedback-container');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            
+            feedback.style.display = 'block';
+
+            if(selectedOpt.isCorrect) {
+                selectedBtn.classList.add('selected-correct');
+                score++;
+                
+                feedback.classList.add('correct');
+                feedbackTitle.className = 'feedback-title t-correct';
+                feedbackTitle.innerHTML = '✅ ¡Correcto!';
+                feedbackText.innerHTML = `<strong>Explicación:</strong> ${questionObj.explanation}`;
+                
+            } else {
+                selectedBtn.classList.add('selected-incorrect');
+                
+                // Encontrar y resaltar la correcta
+                let correctText = "";
+                buttons.forEach((b, idx) => {
+                    if(questionObj.options[idx].isCorrect) {
+                        b.classList.add('show-correct');
+                        correctText = questionObj.options[idx].text;
+                    }
+                });
+
+                wrongAnswers.push({
+                    question: questionObj.text,
+                    selected: selectedOpt.text,
+                    correct: correctText,
+                    explanation: questionObj.explanation
+                });
+
+                feedback.classList.add('incorrect');
+                feedbackTitle.className = 'feedback-title t-incorrect';
+                feedbackTitle.innerHTML = '❌ Respuesta incorrecta';
+                feedbackText.innerHTML = `<strong>La respuesta correcta era:</strong> ${correctText}<br><br><strong>Repaso:</strong> ${questionObj.explanation}`;
+            }
+
+            updateTopStats();
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / currentQuiz.length) * 100}%`;
+            
+            let btnNext = document.getElementById('btn-next');
+            btnNext.style.display = 'block';
+            if(currentIndex === currentQuiz.length - 1) {
+                btnNext.innerText = 'Ver Resultados Finales';
+            } else {
+                btnNext.innerText = 'Siguiente pregunta';
+            }
+            
+            // Scroll suave hacia abajo para ver el feedback
+            setTimeout(() => {
+                feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if(currentIndex < currentQuiz.length) {
+                renderQuestion();
+                window.scrollTo(0,0);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('res-score').innerText = score;
+            document.getElementById('res-total').innerText = `/ ${currentQuiz.length}`;
+            
+            document.getElementById('res-correct').innerText = score;
+            document.getElementById('res-incorrect').innerText = wrongAnswers.length;
+            
+            let perc = Math.round((score / currentQuiz.length) * 100);
+            document.getElementById('res-perc').innerText = perc + '%';
+            
+            let interp = document.getElementById('res-interpretation');
+            if(perc >= 90) {
+                interp.innerHTML = '🏆 Excelente dominio.';
+                interp.style.backgroundColor = '#e9f7ef';
+                interp.style.color = '#1e8449';
+            } else if(perc >= 80) {
+                interp.innerHTML = '✅ Muy buen dominio.';
+                interp.style.backgroundColor = '#e8f4f8';
+                interp.style.color = '#2980b9';
+            } else if(perc >= 70) {
+                interp.innerHTML = '👍 Buen nivel, pero existen algunos conceptos por reforzar.';
+                interp.style.backgroundColor = '#fef9e7';
+                interp.style.color = '#d4ac0d';
+            } else if(perc >= 60) {
+                interp.innerHTML = '📚 Se recomienda realizar un nuevo repaso.';
+                interp.style.backgroundColor = '#fdf2e9';
+                interp.style.color = '#d35400';
+            } else {
+                interp.innerHTML = '⚠️ Es recomendable revisar nuevamente los principales contenidos de las Unidades 1 y 2.';
+                interp.style.backgroundColor = '#fdedec';
+                interp.style.color = '#c0392b';
+            }
+
+            switchScreen('screen-results');
+        }
+
+        function showReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+            
+            if(wrongAnswers.length === 0) {
+                container.innerHTML = '<div class="empty-review">¡Felicidades! No tuviste errores. 🎉</div>';
+            } else {
+                wrongAnswers.forEach((wa, index) => {
+                    let card = document.createElement('div');
+                    card.className = 'review-card';
+                    card.innerHTML = `
+                        <div class="r-q-text">${index + 1}. ${wa.question}</div>
+                        <div class="r-answer r-selected"><strong>Tu respuesta:</strong> ${wa.selected}</div>
+                        <div class="r-answer r-correct"><strong>Correcta:</strong> ${wa.correct}</div>
+                        <div class="r-explanation">${wa.explanation}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            
+            switchScreen('screen-review');
+        }
+
+        function goHome() {
+            if(confirm("¿Seguro que deseas volver al inicio? El progreso actual se perderá.")) {
+                switchScreen('screen-home');
+            }
+        }
+
+        // Evitar el alert si está en pantalla inicial o de revisión terminada
+        window.goHome = function(force = false) {
+            if(force || document.getElementById('screen-home').classList.contains('active') || document.getElementById('screen-results').classList.contains('active') || document.getElementById('screen-review').classList.contains('active')) {
+                switchScreen('screen-home');
+            } else {
+                if(confirm("¿Seguro que deseas volver al menú? El progreso actual se perderá.")) {
+                    switchScreen('screen-home');
+                }
+            }
+        }
+
+    </script>
+</body>
+</html>
